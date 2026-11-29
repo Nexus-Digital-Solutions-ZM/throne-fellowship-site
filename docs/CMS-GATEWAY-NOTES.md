@@ -165,6 +165,34 @@ Gateway media route or the backend's media handling, not the build.
 Images placed inside the post body with the markdown editor were never
 affected by item 1, but they depend on the same path being valid.
 
+### Incident 3b: the image file itself was never saved (Nov 2026)
+
+After the build fix, covers still did not show. Neither image referenced by
+the 3 Oct post (`img-20261001-wa0004.jpg`) nor the 29 Nov post
+(`/images/uploads/whatsapp-image-2026-11-28-at-14.05.17.jpeg`) existed in
+`images/uploads/` in a checkout that already had those posts' markdown.
+
+**Likely cause (inferred from code, not yet confirmed by a live test):**
+Decap hands images attached to an entry to the backend in `entry.assets`,
+separate from `entry.dataFiles`, and expects the backend to commit them with
+the entry (the Decap test and proxy backends do). `persistEntry` in
+`nexus-gateway-backend.js` only committed `dataFiles`, so the post was saved
+referring to an image that never reached GitHub.
+
+**Fix:** `persistEntry` now uploads each asset through the Gateway's `/media`
+route first (sequentially), then commits the post, so a post is never saved
+pointing at a file that failed to upload. This needs a live test.
+
+**Verify:** create a test post with a cover image and publish. On GitHub,
+confirm a new file appears in `images/uploads/` and the post's `image:` value
+starts with `/images/uploads/`. In DevTools Network you should see a
+`POST .../media` before the `POST .../commit`. If no `/media` call appears,
+Decap is not passing assets here and this theory is wrong.
+
+**Existing posts:** posts saved before this fix still reference missing
+files. Open each one in the CMS, re-select the cover image (re-upload it) and
+publish again.
+
 ## Rolling back
 
 `git revert` the relevant commit. If only Decap misbehaves, pin

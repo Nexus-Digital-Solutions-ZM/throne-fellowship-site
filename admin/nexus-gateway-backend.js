@@ -647,21 +647,52 @@
         ? entry.dataFiles
         : [{ path: entry.path, raw: entry.raw }];
 
-    var commits = files.map(function (f) {
-      return authedJson("/commit", {
-        method: "POST",
-        body: JSON.stringify({
-          path: f.path,
-          content: f.raw,
-          message: message,
-          action: "update", // the Gateway resolves create-vs-update itself
-        }),
+    // Images attached to the entry (for example a Cover Image uploaded while
+    // editing the post) arrive in entry.assets, NOT in dataFiles. Decap expects
+    // the backend to commit them together with the entry. Skipping this saved
+    // the markdown pointing at /images/uploads/<file> while the file itself
+    // never reached the repo, so the image 404ed on the live site. Upload them
+    // first, one at a time, so a post is never committed pointing at a file
+    // that failed to upload. See docs/CMS-GATEWAY-NOTES.md.
+    var assets = (entry && entry.assets) || [];
+    var uploadAssets = assets.reduce(function (chain, asset) {
+      return chain.then(function () {
+        var base64Promise =
+          typeof asset.toBase64 === "function"
+            ? asset.toBase64()
+            : readFileAsBase64(asset.fileObj || asset.file);
+        return Promise.resolve(base64Promise).then(function (base64) {
+          return authedJson("/media", {
+            method: "POST",
+            body: JSON.stringify({
+              path: String(asset.path).replace(/^\/+/, ""),
+              contentBase64: base64,
+              message: message,
+            }),
+          });
+        });
       });
-    });
+    }, Promise.resolve());
 
-    return Promise.all(commits).then(function () {
-      return undefined;
-    });
+    return uploadAssets
+      .then(function () {
+        return Promise.all(
+          files.map(function (f) {
+            return authedJson("/commit", {
+              method: "POST",
+              body: JSON.stringify({
+                path: f.path,
+                content: f.raw,
+                message: message,
+                action: "update", // the Gateway resolves create-vs-update itself
+              }),
+            });
+          })
+        );
+      })
+      .then(function () {
+        return undefined;
+      });
   };
 
   /**
