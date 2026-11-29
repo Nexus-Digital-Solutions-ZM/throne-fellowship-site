@@ -49,6 +49,11 @@
  *   - entriesByFiles(files) gets an array of { path, label } — the key
  *     is `path`, NOT `file`.
  *   - Media library cards render thumbnails from `displayURL`.
+ *   - Errors thrown by authedJson carry `.status` (the HTTP status). Decap
+ *     core 3.20+ (decap-cms 3.17+) treats ONLY `status === 404` as "file
+ *     does not exist yet" when saving a new entry; any other error aborts
+ *     the save. Do not remove it. Decap is pinned in admin/index.html for
+ *     the same reason. See docs/CMS-GATEWAY-NOTES.md.
  */
 (function () {
   "use strict";
@@ -382,7 +387,12 @@
         })
         .then(function (data) {
           if (!res.ok) {
-            throw new Error(friendlyError(res.status, data && data.error, path));
+            var err = new Error(friendlyError(res.status, data && data.error, path));
+            // Decap core 3.20+ treats a read error as "file does not exist yet"
+            // (new entry) ONLY when err.status === 404. Without this, saving a
+            // new post aborts with "Not Found". See docs/CMS-GATEWAY-NOTES.md.
+            err.status = res.status;
+            throw err;
           }
           return data;
         });
