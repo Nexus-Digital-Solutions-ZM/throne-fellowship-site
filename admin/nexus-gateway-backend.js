@@ -507,6 +507,19 @@
     if (sessionToken) {
       return Promise.resolve({ name: "Nexus Editor", login: "nexus-editor" });
     }
+    // A fresh handoff link is waiting (new tab, or token not yet exchanged).
+    // Use it here instead of rejecting: Decap treats a rejected restore as
+    // "not logged in" and calls logout(), which would paint the "You're signed
+    // out" panel over a sign-in that is about to succeed. Exchange failures
+    // still show their own panel (expired / network / paused) via
+    // handleSessionFailure. See docs/CMS-GATEWAY-NOTES.md.
+    if (window.__NEXUS_HANDOFF__ || /(?:^|[#&])\/?nexus_handoff=/.test(window.location.hash || "")) {
+      return ensureSession()
+        .then(function () {
+          return { name: "Nexus Editor", login: "nexus-editor" };
+        })
+        .catch(handleSessionFailure);
+    }
     return Promise.reject(new Error("no persisted Nexus session"));
   };
 
