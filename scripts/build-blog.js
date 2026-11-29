@@ -30,12 +30,34 @@ const posts = files.map((file) => {
     title: data.title || "Untitled",
     date: data.date ? new Date(data.date) : new Date(0),
     excerpt: data.excerpt || "",
-    image: data.image || "",
+    image: imageUrl(data.image),
     html: marked.parse(content || ""),
   };
 }).sort((a, b) => b.date - a.date);
 
 const fmtDate = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+// Escape text that goes inside an HTML attribute.
+const esc = (s = "") =>
+  String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// Turn whatever the CMS stored in `image:` into a usable site-root URL.
+// Decap/Gateway uploads have been seen stored as a bare filename
+// ("img-2026....jpg"), which would resolve relative to /blog/posts/ and break.
+// Full URLs and root-relative paths pass through unchanged.
+function imageUrl(value) {
+  const v = String(value || "").trim();
+  if (!v) return "";
+  if (/^(https?:)?\/\//i.test(v) || v.startsWith("data:") || v.startsWith("/")) return v;
+  return "/images/uploads/" + v.replace(/^\.?\/*/, "").replace(/^images\/uploads\//, "");
+}
+
+// If the file is missing on the server, hide the broken-image icon.
+const HIDE_ON_ERROR = `onerror="this.style.display='none'"`;
+const cardImg = (p) =>
+  p.image ? `<img class="post-thumb" src="${esc(p.image)}" alt="" loading="lazy" ${HIDE_ON_ERROR}>` : "";
+const heroImg = (p) =>
+  p.image ? `<img class="post-hero" src="${esc(p.image)}" alt="${esc(p.title)}" ${HIDE_ON_ERROR}>` : "";
 
 const PAGE_HEAD = (title) => `<!DOCTYPE html>
 <html lang="en">
@@ -73,6 +95,7 @@ const PAGE_FOOT = `
 // ---- listing page ----
 const listingCards = posts.map((p) => `
   <a class="post-card" href="/blog/posts/${p.slug}.html">
+    ${cardImg(p)}
     <div class="post-date">${fmtDate(p.date)}</div>
     <h2>${p.title}</h2>
     <p>${p.excerpt}</p>
@@ -96,6 +119,7 @@ posts.forEach((p) => {
   const postHtml = `${PAGE_HEAD(p.title)}
 <main class="wrap post-page">
   <a class="back-link" href="/blog/index.html">&larr; Back to Blog</a>
+  ${heroImg(p)}
   <div class="post-date">${fmtDate(p.date)}</div>
   <h1>${p.title}</h1>
   <article class="post-body">${p.html}</article>

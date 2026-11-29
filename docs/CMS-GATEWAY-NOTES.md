@@ -126,6 +126,45 @@ Quick diagnostic without code: in DevTools Console run
 `localStorage.getItem('decap-cms-user')`. A value means a stored user exists;
 `localStorage.removeItem('decap-cms-user')` clears it.
 
+## Incident 3: blog cover images not shown (found Nov 2026)
+
+**Symptom:** testimonies show their images, blog posts do not.
+
+**Cause (confirmed by reading the repo; live site not inspected):**
+1. `scripts/build-blog.js` read the Cover Image field (`image`) but never
+   wrote it into the listing cards or the post pages.
+   `scripts/build-testimonies.js` does write an `<img>` for each testimony,
+   which is why only testimonies showed images. Cover images were never
+   rendered on this site; this is unrelated to the Decap and backend fixes.
+2. The stored value can also be wrong. The 2026-10-03 post stores
+   `image: img-20261001-wa0004.jpg` (bare filename), while testimonies store
+   `/images/uploads/<file>`. A bare filename resolves relative to
+   `/blog/posts/` and 404s. Why the CMS stored it without a folder is not
+   established. The file was not in `images/uploads/` in the local checkout
+   when checked; the checkout may have been behind GitHub, so confirm it
+   exists on GitHub.
+
+**Fix:**
+- `scripts/build-blog.js`: new `imageUrl()` turns a bare filename into
+  `/images/uploads/<file>` and leaves full URLs and root-relative paths alone.
+  The cover is now rendered as a thumbnail on `/blog/` cards and as a hero image
+  on each post page. Images that fail to load
+  hide themselves instead of showing a broken icon.
+- `blog/blog.css`: `.post-thumb` and `.post-hero` styles.
+- The home page's "Latest Updates" block is deliberately unchanged: it shows
+  no cover images, and `latest.json` carries no `image` field.
+
+**Verify after deploy:** open `/blog/` and a post page; the 3 Oct post
+should show its cover if the file exists in `images/uploads/`. If the card
+shows no image, check that file exists on GitHub; if it does not, the upload
+never saved and the cover must be re-uploaded in the CMS. Also create a test
+post with a cover image and check the saved markdown: `image:` should start
+with `/images/uploads/`. If it is a bare filename again, the fault is on the
+Gateway media route or the backend's media handling, not the build.
+
+Images placed inside the post body with the markdown editor were never
+affected by item 1, but they depend on the same path being valid.
+
 ## Rolling back
 
 `git revert` the relevant commit. If only Decap misbehaves, pin
