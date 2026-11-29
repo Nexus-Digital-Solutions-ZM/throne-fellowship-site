@@ -193,6 +193,41 @@ Decap is not passing assets here and this theory is wrong.
 files. Open each one in the CMS, re-select the cover image (re-upload it) and
 publish again.
 
+### Incident 3c: cover image cropped on post pages (Nov 2026)
+
+**Symptom:** after the image started showing, a tall portrait photo appeared
+as a wide strip of the blazer with the head cut off.
+
+**Cause:** `.post-hero` forced every cover into a wide box
+(`width:100%`, `max-height`, `object-fit:cover`), which centre-crops portrait
+photos.
+
+**Fix (`blog/blog.css` only):**
+- `.post-hero` now shows the whole photo uncropped and centred
+  (`object-fit:contain`, `width:auto`, max height `min(560px,75vh)`). Portrait
+  photos leave empty space at the sides on desktop; that is intended.
+- `.post-card .post-thumb` still crops to a card shape but from the top
+  (`object-position:center top`), so heads stay in frame.
+- If a banner look is preferred later, set `.post-hero` back to
+  `width:100%; object-fit:cover; object-position:center top`, which keeps heads
+  but cuts off the lower body of portrait photos.
+
+## Favicon (added Nov 2026)
+
+The site had no tab icon. `favicon.svg` at the repo root is a gold crown
+(`#C9A438`) on a navy rounded square (`#0F1B33`), drawn from the same crown
+shape used in the header and hero of `index.html`.
+
+- Linked with `<link rel="icon" href="/favicon.svg" type="image/svg+xml">` in
+  `index.html`, `about.html`, `leadership.html`, `marriage-counselling.html`,
+  `testimonies.html`, `contact.html`, and in `PAGE_HEAD` in
+  `scripts/build-blog.js` (so all generated blog pages get it).
+- Chrome, Edge and Firefox use SVG favicons. Older Safari and iOS home-screen
+  shortcuts need a PNG (`apple-touch-icon`), which has not been added.
+- Not added to `/admin/index.html`, so the CMS tab keeps the default icon.
+- Browsers cache favicons heavily; hard-refresh or use a private window to
+  check a change.
+
 ## Rolling back
 
 `git revert` the relevant commit. If only Decap misbehaves, pin
