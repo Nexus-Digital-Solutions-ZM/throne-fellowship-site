@@ -1,0 +1,6 @@
+---
+title: "OIL AND GAS ZAMBIA🇿🇲 DISCOVERED 2026 PROCY FULFILLMENT "
+date: 2026-12-12T13:18:00.000+02:00
+excerpt: prophecy  oil and gas,Last year july shared on Facebook  and WhatsApp
+---
+It is true! oil and gas has been  found in Lunga district ,Zambia  and a local chief was seen boasting on live Facebook post, confirming  the prophetic  word that Chileshe Simbule said on July 2025 as a 5 year Zambia prophecy given to the nation,God is  unveiling his  move to bring Zambia to be one of global major trade and miner of oil and Gas, that will change entirely  the façe of Zambian economy. The government  and global  haven't  seen it coming but we have seen it by the Holy Ghost power.,and the news yesterday  11 December 2026 confirms it year later, the beginning  of an economic revolution in the area of oil and gas.1980s Dr kenneth Kaunda mentioned  it but he was frustrated by investors. This time God says Zambia shall raise as solution and Light and globalist shall run to Zambia because light has come and Christians  must not be left behind. 2025 July we published the oil and gas mining in Zambia prophecy and it has beginx  to be a reality.  See images of this blog to see... and follow  Chileshe Simbule  nations  on different  platforms  🔥
