@@ -1,5 +1,5 @@
 ---
-title: "OIL AND GAS ZAMBIA🇿🇲 DISCOVERED 2026 PROCY FULFILLMENT "
+title: "OIL AND GAS DISCOVERED IN ZAMBIA2026 PROPHECY FULFILLMENT "
 date: 2026-12-12T13:18:00.000+02:00
 excerpt: prophecy  oil and gas,Last year july shared on Facebook  and WhatsApp
 ---
